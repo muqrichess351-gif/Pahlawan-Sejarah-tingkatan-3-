@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ Pahlawan T3: Flashcard, Nota Padat & Kuiz Sejarah Bab 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warrior: {
+                            gold: '#D4AF37',
+                            red: '#8B0000',
+                            dark: '#1A0F0F',
+                            paper: '#FFFDF5',
+                            bronze: '#CD7F32',
+                            wood: '#3B2314',
+                            accent: '#FF4500'
+                        }
+                    },
+                    fontFamily: {
+                        title: ['Cinzel', 'serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #0d0808;
+            background-image: radial-gradient(#2d1515 1px, transparent 0);
+            background-size: 24px 24px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        .parchment-bg {
+            background: linear-gradient(135deg, #FFFDF5 0%, #F4EAD3 100%);
+            border: 3px solid #8B0000;
+            box-shadow: 0 10px 25px -5px rgba(139, 0, 0, 0.4), inset 0 0 20px rgba(139, 0, 0, 0.08);
+        }
+
+        .warrior-badge {
+            background: linear-gradient(45deg, #8B0000, #B22222);
+            clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+        }
+
+        .keyword-flow {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .keyword-step {
+            background-color: #8B0000;
+            color: #FFFDF5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .keyword-arrow {
+            color: #D4AF37;
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1A0F0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8B0000;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(255, 69, 0, 0.8); }
+        }
+
+        .glow-active {
+            animation: pulse-glow 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+    <!-- HEADER NAVIGASI -->
+    <header class="sticky top-0 z-50 bg-warrior-dark/95 backdrop-blur-md border-b-2 border-warrior-gold/40 px-4 py-3 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <!-- Tajuk Utama -->
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-warrior-red to-red-600 flex items-center justify-center border-2 border-warrior-gold shadow-lg transform hover:rotate-6 transition">
+                    <i class="fa-solid font-bold fa-shield-halved text-2xl text-warrior-gold"></i>
+                </div>
+                <div>
+                    <h1 class="font-title text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-warrior-gold to-yellow-500 tracking-wider">
+                        PAHLAWAN T3: BAB 7
+                    </h1>
+                    <p class="text-xs text-amber-200/80 font-semibold tracking-wide flex items-center gap-1">
+                        <i class="fa-solid fa-fire text-amber-500"></i> Penentangan Masyarakat Tempatan
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi Main Tabs -->
+            <div class="flex flex-wrap items-center gap-2 md:gap-3">
+                <button id="btnNavFlashcards" onclick="switchTab('flashcards')" class="px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-warrior-red text-amber-100 border border-warrior-gold shadow-lg shadow-red-900/40">
+                    <i class="fa-solid fa-clone"></i>
+                    <span>Kad Imbasan</span>
+                </button>
+
+                <button id="btnNavNotes" onclick="switchTab('notes')" class="px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700">
+                    <i class="fa-solid fa-book-bookmark text-amber-400"></i>
+                    <span>Nota Padat</span>
+                </button>
+
+                <button id="btnNavQuiz" onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700">
+                    <i class="fa-solid fa-swords text-amber-400"></i>
+                    <span>Medan Kuiz</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button onclick="toggleAudio()" id="audioBtn" class="p-2.5 rounded-xl bg-gray-800 border border-gray-700 text-amber-400 hover:bg-gray-700 transition" title="Pasang/Tutup Kesan Bunyi">
+                    <i class="fa-solid fa-volume-high" id="audioIcon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col">
+
+        <!-- SECTION 1: KAD IMBASAN (FLASHCARDS) -->
+        <section id="flashcardsSection" class="flex-1 flex flex-col space-y-6">
+            
+            <!-- Banner Petunjuk Belajar & Penapis Bentuk Penentangan -->
+            <div class="bg-gradient-to-r from-warrior-wood to-warrior-dark border-2 border-warrior-gold/50 rounded-2xl p-4 md:p-5 text-amber-100 flex flex-col space-y-4 shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="text-3xl text-warrior-gold">
+                            <i class="fa-solid fa-lightbulb animate-bounce"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-amber-200 text-base md:text-lg">Tips Mengafal Pantas Bab 7!</h3>
+                            <p class="text-xs md:text-sm text-gray-300">
+                                Klik kad di bawah untuk melihat <b>Nama Sebenar</b>, <b>Sebab Penentangan</b> & <b>Kata Kunci Berantai</b>.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Carian -->
+                    <div class="relative w-full md:w-64">
+                        <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="searchInput" onkeyup="filterHeroes()" placeholder="Cari pahlawan / negeri..." 
+                               class="w-full bg-gray-900 border border-amber-500/40 rounded-xl pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-warrior-gold transition">
+                    </div>
+                </div>
+
+                <!-- Kategori Bentuk Penentangan (Filter Tabs) -->
+                <div class="pt-3 border-t border-amber-500/30 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-amber-300 uppercase mr-2"><i class="fa-solid fa-filter"></i> Bentuk Penentangan:</span>
+                    <button onclick="setBentukFilter('semua')" id="btnFilterSemua" class="bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-warrior-red text-amber-100 border border-warrior-gold shadow">
+                        Semua Tokoh (10)
+                    </button>
+                    <button onclick="setBentukFilter('Penentangan Bersenjata')" id="btnFilterBersenjata" class="bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">
+                        ⚔️ Penentangan Bersenjata (8)
+                    </button>
+                    <button onclick="setBentukFilter('Mencabar Perjanjian')" id="btnFilterPerjanjian" class="bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">
+                        📜 Mencabar Perjanjian (1)
+                    </button>
+                    <button onclick="setBentukFilter('Sistem Perundangan')" id="btnFilterPerundangan" class="bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700">
+                        ⚖️ Sistem Perundangan (1)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Flashcards -->
+            <div id="heroGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- SECTION 2: NOTA PADAT (FULL UNREDUCED NOTES) -->
+        <section id="notesSection" class="hidden flex-1 flex flex-col space-y-6">
+            <div class="bg-warrior-dark/95 border-2 border-warrior-gold/60 rounded-2xl p-6 md:p-8 shadow-2xl space-y-8">
+                
+                <!-- Nota Header -->
+                <div class="border-b-2 border-warrior-gold/40 pb-4 text-center">
+                    <h2 class="font-title text-2xl md:text-3xl font-black text-amber-200 tracking-wider mb-2">
+                        📜 NOTA PADAT LENGKAP SEJARAH TINGKATAN 3 BAB 7
+                    </h2>
+                    <p class="text-sm text-gray-300 max-w-3xl mx-auto">
+                        Nota penuh tanpa ringkasan berdasarkan Buku Teks Sejarah Tingkatan 3 (Bab 7: Penentangan Masyarakat Tempatan). Dikelompokkan mengikut <b>Bentuk Penentangan</b> dan <b>Kronologi Abad (Ke-19 & Ke-20)</b>.
+                    </p>
+                </div>
+
+                <!-- RINGKASAN BENTUK PENENTANGAN -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-red-950/40 border border-red-500/50 p-4 rounded-xl">
+                        <h4 class="font-bold text-red-400 text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-swords"></i> 1. Penentangan Bersenjata
+                        </h4>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            Menggunakan kekuatan tentera, kubu pertahanan, meriam dan pakatan hulubalang untuk mengusir penceroboh British/Brooke/SBUB.
+                        </p>
+                        <div class="mt-2 text-[11px] font-bold text-amber-200">
+                            Tokoh: Dol Said, Yamtuan Antah, Dato' Bahaman, Rentap, Sharif Masahor, Tok Janggut, Mat Salleh, Mat Sator.
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-950/40 border border-amber-500/50 p-4 rounded-xl">
+                        <h4 class="font-bold text-amber-400 text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-file-contract"></i> 2. Mencabar Perjanjian
+                        </h4>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            Mencabar pengenalan Perjanjian Pangkor, campur tangan British dalam pentadbiran dan pengambilalihan hak memungut cukai oleh Residen.
+                        </p>
+                        <div class="mt-2 text-[11px] font-bold text-amber-200">
+                            Tokoh: Dato' Maharaja Lela (Perak).
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-950/40 border border-emerald-500/50 p-4 rounded-xl">
+                        <h4 class="font-bold text-emerald-400 text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced"></i> 3. Sistem Perundangan
+                        </h4>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            Menggunakan saluran mahkamah dan hujah perundangan syarak untuk mempertahankan hak kebebasan tanah dan menolak peraturan lesen British.
+                        </p>
+                        <div class="mt-2 text-[11px] font-bold text-amber-200">
+                            Tokoh: Haji Abdul Rahman Limbong (Terengganu).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KANDUNGAN NOTA PENUH IKUT TOKOH -->
+                <div id="fullNotesContainer" class="space-y-8">
+                    <!-- Injected dynamically via JS -->
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: MEDAN KUIZ (QUIZ SECTION) -->
+        <section id="quizSection" class="hidden flex-1 flex flex-col space-y-6">
+            
+            <!-- Quiz Configuration Card (Before Starting) -->
+            <div id="quizSetupCard" class="bg-warrior-dark/90 border-2 border-warrior-gold/60 rounded-2xl p-6 md:p-8 text-center max-w-2xl mx-auto w-full shadow-2xl my-auto">
+                <div class="w-20 h-20 bg-warrior-red/30 border-2 border-warrior-gold rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-swords text-4xl text-warrior-gold"></i>
+                </div>
+                <h2 class="font-title text-2xl md:text-3xl font-bold text-warrior-gold mb-2">MEDAN KUIZ SEJARAH T3</h2>
+                <p class="text-gray-300 text-sm md:text-base mb-6">
+                    Pilih bilangan soalan objektif bertaraf peperiksaan sebenar. Semua 10 tokoh pahlawan akan diuji!
+                </p>
+
+                <!-- Pilihan Bilangan Soalan -->
+                <div class="grid grid-cols-3 gap-3 md:gap-4 mb-8">
+                    <button onclick="selectQuizCount(10)" id="qBtn10" class="quiz-count-btn p-4 rounded-xl border-2 border-warrior-gold bg-warrior-red/80 text-white font-bold hover:bg-warrior-red transition transform hover:scale-105">
+                        <div class="text-2xl font-black">10</div>
+                        <div class="text-xs uppercase tracking-wider text-amber-200">Soalan</div>
+                        <div class="text-[10px] text-gray-300 mt-1">Ujian Kilat</div>
+                    </button>
+                    <button onclick="selectQuizCount(20)" id="qBtn20" class="quiz-count-btn p-4 rounded-xl border-2 border-gray-700 bg-gray-800 text-gray-300 font-bold hover:border-warrior-gold transition transform hover:scale-105">
+                        <div class="text-2xl font-black">20</div>
+                        <div class="text-xs uppercase tracking-wider text-amber-200">Soalan</div>
+                        <div class="text-[10px] text-gray-400 mt-1">Standard SPM</div>
+                    </button>
+                    <button onclick="selectQuizCount(30)" id="qBtn30" class="quiz-count-btn p-4 rounded-xl border-2 border-gray-700 bg-gray-800 text-gray-300 font-bold hover:border-warrior-gold transition transform hover:scale-105">
+                        <div class="text-2xl font-black">30</div>
+                        <div class="text-xs uppercase tracking-wider text-amber-200">Soalan</div>
+                        <div class="text-[10px] text-gray-400 mt-1">Cabaran Maraton</div>
+                    </button>
+                </div>
+
+                <div class="bg-amber-950/40 border border-amber-500/30 rounded-xl p-4 mb-6 text-left text-xs md:text-sm text-amber-200 flex items-start gap-3">
+                    <i class="fa-solid fa-dice text-2xl text-warrior-gold shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="font-bold text-white">Ciri Khas AI Kocek (🎲):</span>
+                        Anda boleh menjana soalan peperiksaan baharu secara serentak semasa menjawab kuiz menggunakan tombol Kocek AI.
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 via-warrior-gold to-yellow-500 text-warrior-dark font-black text-lg uppercase tracking-wider shadow-lg hover:brightness-110 transform active:scale-95 transition">
+                    <i class="fa-solid fa-flag-checkered mr-2"></i> Mula Perjuangan!
+                </button>
+            </div>
+
+            <!-- Quiz Interface (During Quiz) -->
+            <div id="quizPlayArea" class="hidden flex-1 flex flex-col max-w-4xl mx-auto w-full space-y-4">
+                
+                <!-- Progress Header & SIMBOL TAMATKAN KUIZ -->
+                <div class="bg-warrior-dark border border-warrior-gold/40 rounded-xl p-4 flex justify-between items-center text-sm shadow-md flex-wrap gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-amber-300" id="quizProgressText">Soalan 1 / 10</span>
+                        <div class="w-24 md:w-48 bg-gray-800 h-3 rounded-full overflow-hidden border border-gray-700">
+                            <div id="quizProgressBar" class="bg-gradient-to-r from-warrior-red to-warrior-gold h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="text-amber-400 font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-trophy text-warrior-gold"></i>
+                            <span id="quizScoreText">Skor: 0</span>
+                        </div>
+
+                        <!-- SIMBOL TAMATKAN KUIZ (KEMBALI KE MENU KUIZ) -->
+                        <button onclick="confirmEndQuiz()" title="Tamatkan Kuiz & Kembali ke Menu Utama Kuiz" 
+                                class="px-3 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-800 border border-red-500 text-red-200 font-bold text-xs flex items-center gap-1.5 transition transform hover:scale-105">
+                            <i class="fa-solid fa-door-open text-amber-400"></i>
+                            <span>Tamatkan Kuiz</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Soalan Card -->
+                <div class="bg-warrior-dark border-2 border-warrior-gold/80 rounded-2xl p-5 md:p-8 shadow-2xl flex flex-col flex-1 justify-between relative overflow-hidden">
+                    
+                    <!-- Decor Ribbon -->
+                    <div class="absolute top-0 right-0 bg-warrior-red text-amber-100 text-[11px] font-bold px-4 py-1 rounded-bl-xl border-l border-b border-warrior-gold flex items-center gap-1">
+                        <i class="fa-solid fa-bookmark"></i> <span id="questionTokohTag">Tokoh: Dol Said</span>
+                    </div>
+
+                    <div>
+                        <!-- Question Text Header with Pocket AI Button -->
+                        <div class="flex justify-between items-start gap-4 mb-6 pt-2">
+                            <h3 id="questionText" class="text-lg md:text-xl font-bold text-amber-100 leading-relaxed flex-1">
+                                Loading soalan...
+                            </h3>
+                            
+                            <!-- TOMBOL KOCEK AI (SHUFFLE / RE-GENERATE QUESTION) -->
+                            <button onclick="shuffleCurrentQuestionWithAI()" id="aiShuffleBtn" title="Jana Soalan Baharu Serentak (Tombol Kocek AI)" 
+                                    class="p-3 bg-gradient-to-br from-purple-800 to-indigo-900 border-2 border-amber-400/70 hover:border-amber-300 text-amber-200 rounded-xl shadow-lg hover:scale-105 active:scale-95 transition flex flex-col items-center shrink-0 group">
+                                <i class="fa-solid fa-dice-five text-xl group-hover:rotate-180 transition-transform duration-500 text-amber-300"></i>
+                                <span class="text-[9px] font-black tracking-tighter uppercase mt-0.5 text-amber-200">KOCEK AI</span>
+                            </button>
+                        </div>
+
+                        <!-- Indicator AI Loading Status -->
+                        <div id="aiLoadingStatus" class="hidden mb-4 p-3 bg-purple-950/80 border border-purple-500/50 rounded-xl text-purple-200 text-xs flex items-center gap-2 animate-pulse">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-base"></i>
+                            <span>AI sedang menjana soalan peperiksaan baharu secara serentak...</span>
+                        </div>
+
+                        <!-- Pilihan Jawapan A, B, C, D -->
+                        <div id="optionsContainer" class="grid grid-cols-1 gap-3 mb-6">
+                            <!-- Options injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Penerangan Jawapan (Selepas Dijawab) -->
+                    <div id="explanationBox" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-xl p-4 mb-4 text-sm text-amber-100">
+                        <div class="font-bold text-warrior-gold mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info"></i> Penjelasan Kata Kunci Sejarah:
+                        </div>
+                        <p id="explanationText" class="text-xs md:text-sm text-gray-200"></p>
+                    </div>
+
+                    <!-- Navigasi Soalan -->
+                    <div class="flex justify-between items-center pt-2 border-t border-gray-800">
+                        <button onclick="confirmEndQuiz()" class="text-xs text-red-400 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Kuiz
+                        </button>
+
+                        <button id="btnNextQuestion" onclick="nextQuestion()" disabled class="px-6 py-3 rounded-xl bg-gray-700 text-gray-400 font-bold cursor-not-allowed transition flex items-center gap-2">
+                            <span>Soalan Seterusnya</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Result Modal / Screen -->
+            <div id="quizResultArea" class="hidden flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full text-center p-6 bg-warrior-dark border-2 border-warrior-gold rounded-2xl shadow-2xl my-auto">
+                <div class="w-24 h-24 rounded-full bg-warrior-gold/20 border-4 border-warrior-gold flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-award text-5xl text-warrior-gold"></i>
+                </div>
+                <h2 class="font-title text-3xl font-black text-amber-200 mb-2">KEPUTUSAN PERJUANGAN</h2>
+                <p class="text-gray-300 text-sm mb-6" id="resultSubtitle">Tahniah kerana menyelesaikan Kuiz Sejarah Bab 7!</p>
+
+                <!-- Score Board -->
+                <div class="bg-gray-900 border border-warrior-gold/40 rounded-xl p-6 w-full mb-6 flex justify-around items-center">
+                    <div>
+                        <div class="text-xs text-gray-400 uppercase tracking-widest font-bold">Skor Anda</div>
+                        <div class="text-4xl font-black text-amber-400" id="finalScoreVal">0/10</div>
+                    </div>
+                    <div class="h-12 w-px bg-gray-700"></div>
+                    <div>
+                        <div class="text-xs text-gray-400 uppercase tracking-widest font-bold">Peratusan</div>
+                        <div class="text-4xl font-black text-green-400" id="finalPercentVal">0%</div>
+                    </div>
+                </div>
+
+                <div id="resultBadgeText" class="text-lg font-bold text-amber-300 mb-8 px-4 py-2 bg-warrior-red/50 rounded-lg border border-warrior-gold/50">
+                    Pangkat: Pejuang Muda
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 w-full">
+                    <button onclick="returnToQuizMenu()" class="flex-1 py-3 rounded-xl bg-warrior-red border border-warrior-gold text-amber-100 font-bold hover:bg-red-800 transition">
+                        <i class="fa-solid fa-list-ol mr-2"></i> Menu Pilihan Kuiz
+                    </button>
+                    <button onclick="switchTab('flashcards')" class="flex-1 py-3 rounded-xl bg-amber-600 border border-amber-300 text-white font-bold hover:bg-amber-500 transition">
+                        <i class="fa-solid fa-clone mr-2"></i> Ulang Kaji Kad Imbasan
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-warrior-dark border-t border-gray-800 py-4 px-4 text-center text-xs text-gray-500">
+        <p>Aplikasi Pembelajaran Sejarah Tingkatan 3 | Bab 7: Penentangan Masyarakat Tempatan</p>
+    </footer>
+
+    <script>
+        // DATA 10 TOKOH PAHLAWAN SEJARAH TINGKATAN 3 BAB 7
+        // Dikategorikan mengikut Bentuk Penentangan: Penentangan Bersenjata, Mencabar Perjanjian, & Sistem Perundangan
+        const heroesData = [
+            {
+                id: 'dol-said',
+                namaBiasa: "Dol Said",
+                namaSebenar: "Abdul Said bin Omar",
+                negeri: "Naning (Melaka)",
+                tahun: "1831 - 1832",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Enggan membayar cukai hasil tahunan sebanyak 1/10 yang dikenakan oleh British dan menentang dakwaan British bahawa Naning ialah jajahan Melaka.",
+                peristiwaKeywords: [
+                    "Pakatan (Yam Tuan Ali, Syed Shaban, dll)",
+                    "4000 hulubalang",
+                    "Menang Perang Naning I (1831)",
+                    "British pecahbelahkan pakatan",
+                    "Kalah Perang Naning II (1832)",
+                    "Taboh ditakluk",
+                    "Naning disatukan dengan Melaka"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Abdul Said bin Omar dilantik sebagai Penghulu Naning Seri Merah Raja Dol Said pada tahun 1799. Beliau berasal daripada suku Semelenggang.",
+                    sebabPenentangan: "1. Menentang bayaran cukai hasil tahunan sebanyak 1/10 yang dikenakan oleh British terhadap Naning.\n2. Dol Said mendakwa Naning ialah sebuah negeri yang merdeka dan bukan sebahagian daripada wilayah Melaka.",
+                    peristiwaPenentangan: "• Beliau bermuafakat dengan pahlawan Rembau dan menyatukan pasukan dengan pahlawan Melayu dari wilayah lain seperti Yamtuan Muda Raja Ali (Rembau), Syed Shaban, Penghulu Rembau, Pembesar Seri Menanti, Penghulu Sungai Ujong, Penghulu Johol dan Ulu Muar.\n• Pakatan ini berjaya mengumpul kira-kira 4000 orang hulubalang Melayu untuk menentang British.\n• Pada tahun 1831, dalam Perang Naning Pertama, Dol Said dan pengikutnya berjaya menewaskan British.\n• Namun, permufakatan Dol Said dengan pembesar Melayu lain tidak kekal lama. British berjaya memecahbelahkan pakatan tersebut.\n• Dalam Perang Naning Kedua pada tahun 1832, Yamtuan Rembau dan pembesar lain enggan memberikan bantuan kepada Dol Said.\n• British berjaya menakluki Taboh dan menyatukan Naning dengan Melaka."
+                },
+                avatarIcon: "fa-user-ninja",
+                colorGradient: "from-amber-700 to-red-900"
+            },
+            {
+                id: 'yamtuan-antah',
+                namaBiasa: "Yamtuan Antah",
+                namaSebenar: "Tunku Antah ibni Almarhum Raja Radin",
+                negeri: "Negeri Sembilan",
+                tahun: "1875 - 1876",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Menentang campur tangan British di Sungai Ujong kerana menggugat kedaulatan bangsa dan bimbang British meluaskan kuasa ke wilayah sekitarnya.",
+                peristiwaKeywords: [
+                    "Kuasai Paroi (1875)",
+                    "British serang kubu Bukit Putus",
+                    "Yamtuan Antah berundur ke Johor",
+                    "Rundingan damai Maharaja Abu Bakar",
+                    "Diiktiraf Yamtuan Besar Seri Menanti (1876)"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Tunku Antah ialah anak Raja Radin Yamtuan Besar Negeri Sembilan (1833-1861). Pada tahun 1875, Yamtuan Antah dilantik sebagai Yamtuan Seri Menanti.",
+                    sebabPenentangan: "• Beliau menentang campur tangan British di Sungai Ujong kerana menggugat kedaulatan bangsa.\n• Beliau bimbang British akan meluaskan kuasa ke wilayah di sekitarnya.",
+                    peristiwaPenentangan: "• Beliau memimpin 4000 orang pengikutnya menentang Dato' Kelana yang disokong oleh pasukan tentera British.\n• British berjaya mengalahkan angkatan Yamtuan Antah di Paroi dan Bukit Putus.\n• Pada tahun 1876, baginda berunding dengan Gabenor Negeri-negeri Selat, William Jervois. Melalui rundingan tersebut, British melantik Yamtuan Antah sebagai Yamtuan Besar Seri Menanti."
+                },
+                avatarIcon: "fa-crown",
+                colorGradient: "from-yellow-800 to-amber-950"
+            },
+            {
+                id: 'dato-bahaman',
+                namaBiasa: "Dato' Bahaman",
+                namaSebenar: "Abdul Rahman bin Tuanku Imam Nuh",
+                negeri: "Pahang",
+                tahun: "1891 - 1895",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Menentang British di Pahang kerana hilang hak mengutip cukai dan pembinaan balai polis oleh British di Lubuk Terua tanpa pengetahuan beliau.",
+                peristiwaKeywords: [
+                    "Serang Balai Polis Lubuk Terua (1891)",
+                    "Kuasai Kuala Semantan",
+                    "Pakatan Tok Gajah & Mat Kilau",
+                    "Serang Jeram Ampai (1894)",
+                    "Berundur ke Kelantan & Siam"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Nama asalnya Abdul Rahman bin Imam Nuh dan dikenali sebagai Dato' Bahaman. Beliau dilantik sebagai pembesar Temerloh setelah kematian Orang Kaya Indera Segara.",
+                    sebabPenentangan: "• Beliau menentang British di Pahang kerana hilang hak mengutip cukai dan pembinaan balai polis oleh British tanpa pengetahuannya.",
+                    peristiwaPenentangan: "• Pada tahun 1891, beliau melancarkan gerakan menentang British dengan bantuan Tok Gajah (Imam Perang Rasul) dan Mat Kilau.\n• Pada tahun 1894, Dato' Bahaman dan pengikutnya menawan Kuala Tembeling dan Jeram Ampai.\n• British bertindak balas menghantar Kolonel Walker dan berjaya menawan semula Jeram Ampai.\n• Dato' Bahaman, Tok Gajah dan Mat Kilau berundur ke Kelantan dan Terengganu. Peristiwa ini menandakan berahirnya Perang Pahang."
+                },
+                avatarIcon: "fa-shield",
+                colorGradient: "from-orange-950 to-red-950"
+            },
+            {
+                id: 'rentap',
+                namaBiasa: "Rentap",
+                namaSebenar: "Libau anak Ningkan",
+                negeri: "Sarawak",
+                tahun: "1853 - 1861",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Dituduh oleh James Brooke sebagai lanun. Menentang usaha James Brooke menghapuskan petempatan orang Iban di Skrang.",
+                peristiwaKeywords: [
+                    "Serang kubu Nanga Skrang (1853)",
+                    "Alan Lee terkorban",
+                    "Bina kubu di Bukit Sadok",
+                    "Slogan 'Agi Idup, Agi Nseban'",
+                    "Brooke 3 kali serang Bukit Sadok",
+                    "Meriam Bujang Sadok vs Bujang Timpang Berang",
+                    "Kubu tewas 1861"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Nama asalnya Libau. Rentap bermaksud 'penggoncang dunia'. Beliau lahir pada tahun 1800. Beliau juga digelar Raja Ulu dan Raja Darat. Merupakan pemimpin orang Iban di Sungai Skrang dan Sungai Saribas.",
+                    sebabPenentangan: "• Rentap dituduh oleh James Brooke sebagai lanun.\n• James Brooke menghapuskan petempatan orang Iban.",
+                    peristiwaPenentangan: "• Pada tahun 1853, Rentap menyerang kubu Brooke di Nanga Skrang. Dalam serangan ini, pegawai James Brooke, Allan Lee terkorban.\n• Pada tahun 1854, James Brooke menyerang kubu Rentap di Sungai Lang. Rentap mengundurkan diri ke Bukit Sadok.\n• Pada tahun 1857, Charles Brooke menggempur Rentap di Bukit Sadok. Rentap berjaya mengundurkan pasukan Charles Brooke.\n• Pada tahun 1858, Charles Brooke menggempur kubu Rentap di Bukit Sadok buat kali kedua.\n• Pada tahun 1861, Charles Brooke menyerang kubu Rentap di Bukit Sadok buat kali ketiga menggunakan meriam Bujang Timpang Berang.\n• Rentap berundur ke Entabai, beberapa tahun kemudian beliau meninggal dunia."
+                },
+                avatarIcon: "fa-feather",
+                colorGradient: "from-stone-900 to-red-950"
+            },
+            {
+                id: 'sharif-masahor',
+                namaBiasa: "Sharif Masahor",
+                namaSebenar: "Syarif Masahor bin Syarif Muhammad",
+                negeri: "Sarawak",
+                tahun: "1859 - 1861",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Kewibawaan terancam apabila Sarikei diletakkan di bawah pentadbiran Brooke. Mahu mengusir James Brooke dan mengembalikan kuasa pembesar tempatan.",
+                peristiwaKeywords: [
+                    "Pakatan sulit Datu Patinggi Abdul Gapur",
+                    "Serang kubu Brooke di Kanowit (1859)",
+                    "Steele & Fox terkorban",
+                    "Brooke serang balik",
+                    "Sharif Masahor ditangkap",
+                    "Dibuang negeri ke Singapura"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Sharif Masahor ialah pembesar Sarikei di kawasan Sungai Rajang. Beliau dilantik oleh Sultan Abdul Mumin Brunei pada tahun 1849. Beliau berasal dari Kampung Igan.",
+                    sebabPenentangan: "• Kewibawaan Sharif Masahor terancam apabila Sarikei diletakkan di bawah pentadbiran Brooke.\n• Beliau mahu mengusir James Brooke dan mengembalikan kuasa pembesar tempatan yang terjejas.",
+                    peristiwaPenentangan: "• Pada tahun 1859, Sharif Masahor mengadakan pakatan sulit dengan Datu Patinggi Abdul Gapur dan Pengiran Temenggung Hashim Jalil dari Sadong untuk mengembalikan Rejim Brooke di Kuching.\n• Beliau mengajak orang Melayu dan Dayak menyertai pakatan tersebut.\n• Sharif Masahor menggunakan jalan laut untuk menyerang Kuching dari arah barat.\n• Datu Patinggi Abdul Gapur pula melancarkan serangan dari arah darat.\n• Brooke mematahkan serangan ini menggunakan kapal perang dan senjata moden.\n• Sharif Masahor kalah dan dibuang negeri oleh Brooke ke Singapura."
+                },
+                avatarIcon: "fa-anchor",
+                colorGradient: "from-cyan-950 to-blue-950"
+            },
+            {
+                id: 'tok-janggut',
+                namaBiasa: "Tok Janggut",
+                namaSebenar: "Haji Hassan bin Munas",
+                negeri: "Kelantan",
+                tahun: "1915",
+                abad: "Abad Ke-20",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Menentang sistem cukai tanah dan hasil bumi yang diperkenalkan oleh Penasihat British (1915) yang menyusahkan petani dan enggan tunduk kepada kuasa British.",
+                peristiwaKeywords: [
+                    "Mesyuarat Kg Saring",
+                    "Tawan Pasir Puteh (1915)",
+                    "Bentuk kerajaan sementara",
+                    "British isytihar darurat",
+                    "Serang Kg Dalam Rhu",
+                    "Tok Janggut gugur",
+                    "Mayat digantung terbalik di Padang Bank KB"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Nama sebenar Tok Janggut ialah Haji Hassan bin Munas. Beliau lahir pada tahun 1853 di Kampung Saring, Pasir Puteh, Kelantan. Mendapat pendidikan pondok di Kelantan dan di Makkah.",
+                    sebabPenentangan: "• Beliau menentang kekuasaan Sistem Penasihat British di Pasir Puteh.\n• Beliau membantah peraturan cukai yang diperkenalkan pada tahun 1915 yang mewajibkan petani membayar cukai tanah.\n• Beliau bersemangat jihad menentang British.",
+                    peristiwaPenentangan: "• Pada 29 April 1915, Tok Janggut mengadakan mesyuarat di Kampung Tok Akib bagi membalas pencerobohan British.\n• Tok Janggut memimpin pengikutnya menyerang Pasir Puteh dan mendapat sokongan daripada Engku Besar Jeram, Engku Ishak, Penghulu Adam dan Che Ishak Merbol.\n• British menyerang Tok Janggut yang berkubu di Kampung Dalam Rhu, Pasir Puteh.\n• Dalam pertempuran tersebut, Tok Janggut terkorban."
+                },
+                avatarIcon: "fa-scroll",
+                colorGradient: "from-amber-900 to-yellow-900"
+            },
+            {
+                id: 'mat-salleh',
+                namaBiasa: "Mat Salleh",
+                namaSebenar: "Datu Paduka Mohammad Salleh bin Datu Balu",
+                negeri: "Sabah",
+                tahun: "1895 - 1900",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Menentang tindakan SBUB yang mengambil alih hak memungut cukai, meluaskan kawasan pengaruh dan tidak menghormati kedudukan beliau.",
+                peristiwaKeywords: [
+                    "Rundingan Sandakan gagal",
+                    "Serang kubu SBUB di Pulau Gaya (1897)",
+                    "Perjanjian Tambunan 1898",
+                    "SBUB mungkir janji",
+                    "SBUB serang kubu Tambunan",
+                    "Mat Salleh gugur (1900)"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Mat Salleh atau Datu Mohammad Salleh bin Datu Balu dilahirkan di Inanam, Sabah. Beliau berketurunan Bajau dan Suluk.",
+                    sebabPenentangan: "• Mat Salleh menentang tindakan SBUB yang mengambil alih hak memungut cukai sehingga menyebabkannya kehilangan kuasa.\n• Mat Salleh cuba mengadakan rundingan dengan SBUB, namun gagal. Sebaliknya, Cowie (Gabenor) menganggap Mat Salleh mengancam kepentingan SBUB.",
+                    peristiwaPenentangan: "• Pada bulan Juli 1897, Mat Salleh menyerang pusat pentadbiran British di Pulau Gaya. Beliau membina kubu di Ranau.\n• Pada bulan November 1897, Mat Salleh menyerang Ambong.\n• Pada tahun 1898, Cowie mengadakan rundingan dengan Mat Salleh di Menggatal. Mat Salleh dibenarkan memerintah Tambunan.\n• Walau bagaimanapun, SBUB tidak menepati janji dan mengambil balik pentadbiran Tambunan pada tahun 1899.\n• Pasukan tentera SBUB menyerang kubu Mat Salleh di Teboh, Tambunan secara besar-besaran.\n• Pada tahun 1900, Mat Salleh gugur dalam pertempuran di Tambunan."
+                },
+                avatarIcon: "fa-mountain",
+                colorGradient: "from-amber-950 to-stone-900"
+            },
+            {
+                id: 'mat-sator',
+                namaBiasa: "Mat Sator",
+                namaSebenar: "Mat Sator bin Mujibur",
+                negeri: "Sabah",
+                tahun: "1900",
+                abad: "Abad Ke-20",
+                bentukPenentangan: "Penentangan Bersenjata",
+                sebab: "Meneruskan perjuangan Mat Salleh selepas kematiannya pada tahun 1900 untuk mempertahankan kedaulatan Tambunan daripada SBUB.",
+                peristiwaKeywords: [
+                    "Pemimpin Kadazandusun/Bajau",
+                    "Bina Kubu Mat Sator (Kg Sunsuron)",
+                    "Bantu Mat Salleh pertahankan Tambunan",
+                    "Serang kubu SBUB di Kudat (1900)",
+                    "Gugur bersama pengikut pertahankan Sunsuron"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Mat Sator merupakan orang kanan dan Ketua Letnan Mat Salleh yang bertanggungjawab melindungi kubu Mat Salleh di Tibabar.\n• Beliau juga pemimpin Kadazandusun di Tambunan.\n• Beliau juga dikenali sebagai Mat Sator.",
+                    sebabPenentangan: "• Mempertahankan kedaulatan tanah air.\n• Berusaha meneruskan perjuangan selepas kematian Mat Salleh pada tahun 1900.",
+                    peristiwaPenentangan: "• Mat Sator membina kubu di Kampung Sunsuron, Tambunan berhampiran Kubu Mat Salleh di Tibabar.\n• Kubu ini dibina bertingkat-tingkat melambangkan semangat penentangan.\n• Pada tahun 1900, British mengusahakan penangkapan Mat Sator dan Mat Salleh.\n• Mat Sator dan pengikutnya berundur ke Sungai Sunsuron.\n• Pada bulan April 1900, Mat Sator berjaya menawan Kubu Kudat. Namun begitu, British menyerang balas yang menyebabkan beliau terkorban."
+                },
+                avatarIcon: "fa-crosshairs",
+                colorGradient: "from-red-950 to-yellow-950"
+            },
+            {
+                id: 'dato-maharaja-lela',
+                namaBiasa: "Dato' Maharaja Lela",
+                namaSebenar: "Dato' Maharaja Lela Pandak Lam",
+                negeri: "Perak",
+                tahun: "1875 - 1877",
+                abad: "Abad Ke-19",
+                bentukPenentangan: "Mencabar Perjanjian",
+                sebab: "Menentang campur tangan British di Perak, mencabar syarat Perjanjian Pangkor, pengambilalihan hak mengutip cukai oleh Residen J.W.W. Birch dan pencabulan adat resam Melayu.",
+                peristiwaKeywords: [
+                    "Mesyuarat Durian Sebatang",
+                    "Rancangan bunuh Birch",
+                    "Sepok & Seputum bunuh Birch di Pasir Salak (1875)",
+                    "Perang Perak",
+                    "British serang Pasir Salak",
+                    "Dato' Maharaja Lela ditangkap",
+                    "Hukuman gantung 1877"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Dato' Maharaja Lela Pandak Lam ialah Orang Kaya-Kaya Maharaja Lela Tun Jana Putra. Pembesar lapan di Perak yang menguasai Pasir Salak.",
+                    sebabPenentangan: "• Beliau mencabar Perjanjian Pangkor dan campur tangan British di Perak.\n• Residen British J.W.W. Birch mengambil hak memungut cukai daripada pembesar tempatan dan mencabar adat resam orang Melayu.",
+                    peristiwaPenentangan: "• Pada Juli 1875, mesyuarat diadakan di Durian Sebatang yang dipengerusikan oleh Sultan Abdullah dan dihadiri Dato' Maharaja Lela untuk merancang pembunuhan Birch.\n• Pada 2 November 1875, J.W.W. Birch dibunuh oleh Sepok dan Seputum atas arahan Dato' Maharaja Lela di Pasir Salak semasa Birch sedang mandi di sungai.\n• Peristiwa ini mencetuskan Perang Perak. Tentera British menyerang Pasir Salak dan mengalahkan kubu pembesar Melayu.\n• Dato' Maharaja Lela ditangkap dan akhirnya dijatuhi hukuman gantung sampai mati di Taiping pada tahun 1877."
+                },
+                avatarIcon: "fa-khanda",
+                colorGradient: "from-red-900 to-amber-900"
+            },
+            {
+                id: 'haji-abdul-rahman-limbong',
+                namaBiasa: "Haji Abdul Rahman Limbong",
+                namaSebenar: "Haji Wan Abdul Rahman bin Haji Wan Jamal",
+                negeri: "Terengganu",
+                tahun: "1922 - 1928",
+                abad: "Abad Ke-20",
+                bentukPenentangan: "Sistem Perundangan",
+                sebab: "Pengenalan Peraturan Tanah British (Pas Kebenaran menebang pokok/membuka tanah) yang bertentangan dengan hukum Islam, membebankan petani dan menggunakan mahkamah untuk mempertahankan hak rakyat.",
+                peristiwaKeywords: [
+                    "Bela petani di mahkamah (1922)",
+                    "Kebangkitan Tani 1928",
+                    "Tawan Balai Polis Kuala Berang",
+                    "British guna tentera tambahan",
+                    "Serangan di Kuala Telemong",
+                    "Dibatalkan gelaran & ditangkap",
+                    "Dibuang negeri ke Mekah"
+                ],
+                notaLengkap: {
+                    latarBelakang: "Nama sebenar Haji Wan Abdul Rahman bin Haji Wan Jamal. Dikenali sebagai Limbong kerana sering mengajar agama di Limbong, Kemaman. Beliau seorang ulama yang memperjuangkan keadilan petani.",
+                    sebabPenentangan: "• Menentang Peraturan Tanah British 1921 & 1924 yang mewajibkan lesen Pas Kebenaran untuk mengambil hasil hutan dan membuka tanah.\n• Beliau menegaskan bahawa tanah adalah hak Allah dan tidak boleh disekat oleh undang-undang kafir British yang bertentangan dengan syarak.",
+                    peristiwaPenentangan: "• Pada tahun 1922, Haji Abdul Rahman Limbong bertindak sebagai peguam di mahkamah membela 43 orang petani yang ditangkap British kerana membuka tanah tanpa pas. Beliau berjaya memenangi kes tersebut berpandukan hukum Syariah.\n• Pada tahun 1928, berlaku Kebangkitan Tani. Para petani menawan Balai Polis Kuala Berang.\n• British menghantar tentera tambahan dari Singapura dan menumpaskan kebangkitan di Kuala Telemong.\n• Haji Abdul Rahman Limbong ditangkap dan dibuang negeri ke Makkah oleh British."
+                },
+                avatarIcon: "fa-book-quran",
+                colorGradient: "from-emerald-900 to-warrior-dark"
+            }
+        ];
+
+        // MASTER BANK SOALAN KUIZ PEPERIKSAAN SEJARAH T3 BAB 7
+        const baseQuestionBank = [
+            {
+                tokohId: 'dol-said',
+                question: "Apakah sebab utama Dol Said melakukan penentangan bersenjata terhadap British di Naning?",
+                options: [
+                    "British mengenakan cukai hasil tahunan sebanyak 1/10",
+                    "British membina kubu tentera di Taboh",
+                    "British melantik Residen di Naning",
+                    "Dol Said enggan menyerahkan takhta kepada British"
+                ],
+                correctIndex: 0,
+                explanation: "Dol Said menentang British kerana enggan membayar cukai hasil 1/10 dan menolak dakwaan British bahawa Naning ialah wilayah jajahannya."
+            },
+            {
+                tokohId: 'dol-said',
+                question: "Mengapakah Dol Said berjaya memenangi Perang Naning Pertama pada tahun 1831?",
+                options: [
+                    "Mendapat bantuan senjata moden daripada Siam",
+                    "Mendapat bantuan pakatan hulubalang seperti Yam Tuan Ali & Syed Shaban",
+                    "British kekurangan tentera dan bekalan makanan",
+                    "Naning menggunakan meriam Bujang Sadok"
+                ],
+                correctIndex: 1,
+                explanation: "Dalam Perang Naning I (1831), Dol Said mendapat sokongan pakatan hulubalang seramai 4000 orang termasuk Yam Tuan Ali dari Rembau."
+            },
+            {
+                tokohId: 'dato-maharaja-lela',
+                question: "Dato' Maharaja Lela dikategorikan sebagai tokoh yang menentang British melalui bentuk penentangan apa?",
+                options: [
+                    "Penentangan Bersenjata Sepenuhnya",
+                    "Mencabar Perjanjian & Campur Tangan",
+                    "Sistem Perundangan Mahkamah",
+                    "Gerakan Perang Gerila Moden"
+                ],
+                correctIndex: 1,
+                explanation: "Dato' Maharaja Lela menentang campur tangan British di Perak dengan mencabar Perjanjian Pangkor dan tindakan Birch mengutip cukai."
+            },
+            {
+                tokohId: 'dato-maharaja-lela',
+                question: "Apakah keputusan penting yang dicapai dalam Mesyuarat Durian Sebatang yang dihadiri Dato' Maharaja Lela?",
+                options: [
+                    "Bersetuju membayar cukai 1/10 kepada British",
+                    "Merancang pembunuhan Residen British J.W.W. Birch",
+                    "Membina kubu di Bukit Sadok",
+                    "Menandatangani Perjanjian Pangkor"
+                ],
+                correctIndex: 1,
+                explanation: "Mesyuarat Durian Sebatang diadakan oleh pembesar Perak dan Sultan Abdullah untuk merancang penentangan dan pembunuhan J.W.W. Birch."
+            },
+            {
+                tokohId: 'tok-janggut',
+                question: "Apakah peristiwa yang berlaku selepas Tok Janggut dan pengikutnya berjaya menawan Pasir Puteh pada tahun 1915?",
+                options: [
+                    "Tok Janggut dilantik menjadi Sultan Kelantan",
+                    "Membentuk kerajaan sementara di Pasir Puteh",
+                    "British terus berundur dari Kelantan",
+                    "Tok Janggut dibuang negeri ke Mekah"
+                ],
+                correctIndex: 1,
+                explanation: "Selepas menawan Pasir Puteh pada 1915, Tok Janggut membentuk kerajaan sementara sebelum British menyerang balik di Kg Dalam Rhu."
+            },
+            {
+                tokohId: 'haji-abdul-rahman-limbong',
+                question: "Apakah bentuk keunikan penentangan yang ditunjukkan oleh Haji Abdul Rahman Limbong pada tahun 1922?",
+                options: [
+                    "Menggunakan Sistem Perundangan di mahkamah untuk membela petani",
+                    "Membina kubu pertahanan bertingkat di Sunsuron",
+                    "Menggunakan meriam Bujang Timpang Berang",
+                    "Menandatangani Perjanjian Pangkor bersama British"
+                ],
+                correctIndex: 0,
+                explanation: "Haji Abdul Rahman Limbong bertindak sebagai peguam di mahkamah mempertahankan 43 petani yang ditangkap atas tuduhan membuka tanah tanpa lesen."
+            },
+            {
+                tokohId: 'haji-abdul-rahman-limbong',
+                question: "Mengapakah Haji Abdul Rahman Limbong membangkang Peraturan Tanah British di Terengganu?",
+                options: [
+                    "Kerana British melarang perdagangan garam",
+                    "Peraturan Pas Kebenaran bertentangan dengan hukum Islam & menyusahkan petani",
+                    "British memusnahkan masjid di Kuala Berang",
+                    "Kerana mahu menuntut takhta Kesultanan Terengganu"
+                ],
+                correctIndex: 1,
+                explanation: "Beliau membela petani kerana sistem Pas Kebenaran British memerlukan bayaran untuk memungut hasil bumi & membuka tanah, yang bercanggah dengan syarak."
+            },
+            {
+                tokohId: 'yamtuan-antah',
+                question: "Kubu pertahanan Yamtuan Antah yang terkenal semasa menentang British di Negeri Sembilan terletak di?",
+                options: [
+                    "Bukit Sadok",
+                    "Bukit Putus",
+                    "Pasir Salak",
+                    "Lubuk Terua"
+                ],
+                correctIndex: 1,
+                explanation: "Kubu Bukit Putus menjadi medan pertempuran sengit antara pasukan Yamtuan Antah dan tentera British."
+            },
+            {
+                tokohId: 'dato-bahaman',
+                question: "Dato' Bahaman, Tok Gajah dan Mat Kilau melancarkan serangan terhadap British di lokasi mana pada tahun 1894?",
+                options: [
+                    "Jeram Ampai",
+                    "Kuala Berang",
+                    "Pulau Gaya",
+                    "Nanga Skrang"
+                ],
+                correctIndex: 0,
+                explanation: "Pakatan Dato' Bahaman, Tok Gajah dan Mat Kilau berjaya menguasai Jeram Ampai sebelum berundur ke Kelantan dan Siam."
+            },
+            {
+                tokohId: 'sharif-masahor',
+                question: "Siapakah rakan pakatan sulit Sharif Masahor untuk mengusir Syarikat Brooke dari Sarawak?",
+                options: [
+                    "Datu Patinggi Abdul Gapur",
+                    "Mat Sator",
+                    "Rentap",
+                    "Yam Tuan Ali"
+                ],
+                correctIndex: 0,
+                explanation: "Sharif Masahor berpakat dengan Datu Patinggi Abdul Gapur untuk menyerang kubu Brooke di Kanowit."
+            },
+            {
+                tokohId: 'rentap',
+                question: "Apakah slogan terkenal pahlawan Iban, Rentap, semasa mempertahankan Bukit Sadok?",
+                options: [
+                    "Agi Idup, Agi Nseban",
+                    "Biar Putih Tulang, Jangan Putih Mata",
+                    "Naning Takkan Hilang Di Dunia",
+                    "Merdeka atau Mati"
+                ],
+                correctIndex: 0,
+                explanation: "Slogan Rentap 'Agi Idup, Agi Nseban' bermaksud Selagi Hidup, Selagi Itu Berjuang."
+            },
+            {
+                tokohId: 'mat-salleh',
+                question: "Apakah tindakan Mat Salleh pada tahun 1897 yang mengejutkan Syarikat Borneo Utara British (SBUB)?",
+                options: [
+                    "Menyerang dan membakar kubu SBUB di Pulau Gaya",
+                    "Membunuh Governor SBUB di Kudat",
+                    "Menandatangani Perjanjian Naning",
+                    "Membina kubu di Bukit Putus"
+                ],
+                correctIndex: 0,
+                explanation: "Mat Salleh memimpin serangan mengejut dan membakar kubu SBUB di Pulau Gaya pada tahun 1897."
+            },
+            {
+                tokohId: 'mat-sator',
+                question: "Mat Sator merupakan pemimpin pahlawan yang membina kubu di Kampung Sunsuron untuk membantu perjuangan siapa?",
+                options: [
+                    "Mat Salleh",
+                    "Dol Said",
+                    "Rentap",
+                    "Tok Janggut"
+                ],
+                correctIndex: 0,
+                explanation: "Mat Sator membina Kubu Mat Sator di Kg. Sunsuron, Tambunan untuk menyokong perjuangan Mat Salleh menentang SBUB."
+            }
+        ];
+
+        // GLOBAL APP STATE
+        let activeTab = 'flashcards';
+        let currentBentukFilter = 'semua';
+        let isSoundOn = true;
+        let selectedQuizLength = 10;
+        let currentQuizQuestions = [];
+        let currentQuestionIdx = 0;
+        let quizScore = 0;
+        let userSelectedAnswers = [];
+
+        // INITIALIZATION ON PAGE LOAD
+        window.onload = function() {
+            renderFlashcards(heroesData);
+            renderFullNotes(heroesData);
+            setupQuizQuestions(10);
+        };
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const fcSection = document.getElementById('flashcardsSection');
+            const notesSection = document.getElementById('notesSection');
+            const qSection = document.getElementById('quizSection');
+            
+            const btnFC = document.getElementById('btnNavFlashcards');
+            const btnNotes = document.getElementById('btnNavNotes');
+            const btnQ = document.getElementById('btnNavQuiz');
+
+            playClickSound();
+
+            // Hide all first
+            fcSection.classList.add('hidden');
+            notesSection.classList.add('hidden');
+            qSection.classList.add('hidden');
+
+            // Reset nav styles
+            const activeStyle = "px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-warrior-red text-amber-100 border border-warrior-gold shadow-lg shadow-red-900/40";
+            const inactiveStyle = "px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700";
+
+            btnFC.className = inactiveStyle;
+            btnNotes.className = inactiveStyle;
+            btnQ.className = inactiveStyle;
+
+            if (tab === 'flashcards') {
+                fcSection.classList.remove('hidden');
+                btnFC.className = activeStyle;
+            } else if (tab === 'notes') {
+                notesSection.classList.remove('hidden');
+                btnNotes.className = activeStyle;
+            } else if (tab === 'quiz') {
+                qSection.classList.remove('hidden');
+                btnQ.className = activeStyle;
+            }
+        }
+
+        function setBentukFilter(filterType) {
+            currentBentukFilter = filterType;
+            playClickSound();
+
+            document.querySelectorAll('.bentuks-filter-btn').forEach(btn => {
+                btn.className = "bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700";
+            });
+
+            if (filterType === 'semua') {
+                document.getElementById('btnFilterSemua').className = "bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-warrior-red text-amber-100 border border-warrior-gold shadow";
+            } else if (filterType === 'Penentangan Bersenjata') {
+                document.getElementById('btnFilterBersenjata').className = "bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-warrior-red text-amber-100 border border-warrior-gold shadow";
+            } else if (filterType === 'Mencabar Perjanjian') {
+                document.getElementById('btnFilterPerjanjian').className = "bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-warrior-red text-amber-100 border border-warrior-gold shadow";
+            } else if (filterType === 'Sistem Perundangan') {
+                document.getElementById('btnFilterPerundangan').className = "bentuks-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-warrior-red text-amber-100 border border-warrior-gold shadow";
+            }
+
+            filterHeroes();
+        }
+
+        function renderFlashcards(heroes) {
+            const grid = document.getElementById('heroGrid');
+            grid.innerHTML = '';
+
+            if (heroes.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-12">Tiada pahlawan dijumpai mengikut carian/kategori ini.</div>`;
+                return;
+            }
+
+            heroes.forEach((hero, index) => {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = "perspective-1000 h-[480px] cursor-pointer group";
+                cardWrapper.onclick = () => flipCard(index);
+
+                // Keywords generated HTML arrows
+                const keywordsHtml = hero.peristiwaKeywords.map((kw, i) => `
+                    <span class="keyword-step">${kw}</span>
+                    ${i < hero.peristiwaKeywords.length - 1 ? '<i class="fa-solid fa-arrow-right keyword-arrow"></i>' : ''}
+                `).join('');
+
+                // Bentuk Badge Color
+                let bentukBadgeClass = "bg-red-900 text-red-200 border-red-500";
+                let bentukIcon = "fa-swords";
+                if (hero.bentukPenentangan === "Mencabar Perjanjian") {
+                    bentukBadgeClass = "bg-amber-900 text-amber-200 border-amber-500";
+                    bentukIcon = "fa-file-contract";
+                } else if (hero.bentukPenentangan === "Sistem Perundangan") {
+                    bentukBadgeClass = "bg-emerald-900 text-emerald-200 border-emerald-500";
+                    bentukIcon = "fa-scale-balanced";
+                }
+
+                cardWrapper.innerHTML = `
+                    <div id="card-inner-${index}" class="card-inner shadow-2xl">
+                        
+                        <!-- DEPAN KAD (FRONT) -->
+                        <div class="card-front parchment-bg p-5 flex flex-col justify-between border-2 border-warrior-gold rounded-2xl">
+                            <!-- Header Depan -->
+                            <div class="flex justify-between items-start gap-2">
+                                <span class="warrior-badge px-3 py-1 text-[11px] font-black uppercase text-amber-100 rounded">
+                                    ${hero.negeri}
+                                </span>
+                                <span class="text-xs font-bold text-warrior-red bg-amber-200/60 px-2 py-0.5 rounded border border-amber-400">
+                                    ${hero.tahun}
+                                </span>
+                            </div>
+
+                            <!-- Avatar & Nama -->
+                            <div class="my-auto text-center flex flex-col items-center">
+                                <div class="w-24 h-24 rounded-full bg-gradient-to-br ${hero.colorGradient} border-4 border-warrior-gold flex items-center justify-center text-amber-200 shadow-xl mb-3 group-hover:scale-110 transition duration-300">
+                                    <i class="fa-solid ${hero.avatarIcon} text-4xl"></i>
+                                </div>
+                                <h3 class="font-title text-2xl font-black text-warrior-red tracking-wide mb-1">
+                                    ${hero.namaBiasa}
+                                </h3>
+                                
+                                <!-- Kategori Bentuk Penentangan Badge -->
+                                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border shadow-sm flex items-center gap-1 ${bentukBadgeClass}">
+                                    <i class="fa-solid ${bentukIcon}"></i> ${hero.bentukPenentangan}
+                                </span>
+                            </div>
+
+                            <!-- Hint Tekan -->
+                            <div class="bg-warrior-red/10 border border-warrior-red/30 rounded-xl p-3 text-center text-xs font-bold text-warrior-red flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate text-sm animate-spin"></i>
+                                <span>Klik Kad Untuk Membalikkan (Hafal)</span>
+                            </div>
+                        </div>
+
+                        <!-- BELAKANG KAD (BACK) -->
+                        <div class="card-back bg-gradient-to-b from-gray-950 via-warrior-dark to-gray-950 p-5 flex flex-col justify-between border-2 border-warrior-gold rounded-2xl text-left overflow-y-auto">
+                            <div>
+                                <!-- Header Belakang -->
+                                <div class="flex items-center justify-between border-b border-warrior-gold/30 pb-2 mb-3">
+                                    <h4 class="font-title text-lg font-bold text-warrior-gold flex items-center gap-2">
+                                        <i class="fa-solid fa-id-card text-amber-400"></i> ${hero.namaBiasa}
+                                    </h4>
+                                    <span class="text-[10px] text-amber-200 bg-warrior-red/60 px-2 py-0.5 rounded">
+                                        ${hero.negeri}
+                                    </span>
+                                </div>
+
+                                <!-- Nama Sebenar -->
+                                <div class="mb-3">
+                                    <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Nama Sebenar:</div>
+                                    <div class="text-sm font-bold text-white bg-gray-900/80 p-2 rounded-lg border border-gray-800">
+                                        ${hero.namaSebenar}
+                                    </div>
+                                </div>
+
+                                <!-- Sebab Penentangan -->
+                                <div class="mb-3">
+                                    <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Sebab Penentangan Ringkas:</div>
+                                    <div class="text-xs text-amber-100 bg-warrior-red/30 p-2 rounded-lg border border-warrior-red/40 leading-relaxed">
+                                        ${hero.sebab}
+                                    </div>
+                                </div>
+
+                                <!-- Peristiwa Penentangan (Kata Kunci Berantai) -->
+                                <div>
+                                    <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                                        <i class="fa-solid fa-link text-xs"></i> Peristiwa Penentangan (Kata Kunci):
+                                    </div>
+                                    <div class="keyword-flow bg-gray-900/90 p-2.5 rounded-lg border border-gray-800">
+                                        ${keywordsHtml}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-t border-gray-800 text-center text-[10px] text-gray-400 italic">
+                                Klik sekali lagi untuk kembali ke depan
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+
+                grid.appendChild(cardWrapper);
+            });
+        }
+
+        function renderFullNotes(heroes) {
+            const container = document.getElementById('fullNotesContainer');
+            container.innerHTML = '';
+
+            heroes.forEach((hero, idx) => {
+                const noteBlock = document.createElement('div');
+                noteBlock.className = "bg-gray-900/80 border-2 border-warrior-gold/40 rounded-2xl p-6 shadow-xl text-left space-y-4";
+                
+                let bentukBadge = `<span class="bg-red-950 text-red-300 border border-red-600 px-3 py-1 rounded-full text-xs font-bold"><i class="fa-solid fa-swords"></i> Penentangan Bersenjata</span>`;
+                if (hero.bentukPenentangan === 'Mencabar Perjanjian') {
+                    bentukBadge = `<span class="bg-amber-950 text-amber-300 border border-amber-600 px-3 py-1 rounded-full text-xs font-bold"><i class="fa-solid fa-file-contract"></i> Mencabar Perjanjian</span>`;
+                } else if (hero.bentukPenentangan === 'Sistem Perundangan') {
+                    bentukBadge = `<span class="bg-emerald-950 text-emerald-300 border border-emerald-600 px-3 py-1 rounded-full text-xs font-bold"><i class="fa-solid fa-scale-balanced"></i> Sistem Perundangan</span>`;
+                }
+
+                noteBlock.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-warrior-gold/30 pb-3">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl font-black text-warrior-gold">#${idx + 1}</span>
+                            <div>
+                                <h3 class="font-title text-xl md:text-2xl font-bold text-amber-100">${hero.namaBiasa} (${hero.namaSebenar})</h3>
+                                <p class="text-xs text-amber-300 font-semibold">${hero.negeri} | ${hero.tahun} | ${hero.abad}</p>
+                            </div>
+                        </div>
+                        <div>
+                            ${bentukBadge}
+                        </div>
+                    </div>
+
+                    <!-- Latar Belakang Penuh -->
+                    <div class="bg-warrior-dark/60 p-4 rounded-xl border border-gray-800">
+                        <h4 class="font-bold text-amber-400 text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-user-clock text-warrior-gold"></i> Latar Belakang Lengkap:
+                        </h4>
+                        <p class="text-xs md:text-sm text-gray-200 leading-relaxed whitespace-pre-line">${hero.notaLengkap.latarBelakang}</p>
+                    </div>
+
+                    <!-- Sebab Penentangan Penuh -->
+                    <div class="bg-red-950/20 p-4 rounded-xl border border-red-900/40">
+                        <h4 class="font-bold text-red-400 text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Sebab Penentangan Penuh:
+                        </h4>
+                        <p class="text-xs md:text-sm text-gray-200 leading-relaxed whitespace-pre-line">${hero.notaLengkap.sebabPenentangan}</p>
+                    </div>
+
+                    <!-- Peristiwa Penentangan Penuh -->
+                    <div class="bg-amber-950/20 p-4 rounded-xl border border-amber-900/40">
+                        <h4 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-scroll text-warrior-gold"></i> Peristiwa Penentangan Penuh (Buku Teks):
+                        </h4>
+                        <p class="text-xs md:text-sm text-gray-200 leading-relaxed whitespace-pre-line">${hero.notaLengkap.peristiwaPenentangan}</p>
+                    </div>
+                `;
+
+                container.appendChild(noteBlock);
+            });
+        }
+
+        function flipCard(index) {
+            playFlipSound();
+            const cardInner = document.getElementById(`card-inner-${index}`);
+            cardInner.classList.toggle('card-flipped');
+        }
+
+        function filterHeroes() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = heroesData.filter(h => {
+                const matchesQuery = h.namaBiasa.toLowerCase().includes(query) ||
+                                     h.namaSebenar.toLowerCase().includes(query) ||
+                                     h.negeri.toLowerCase().includes(query) ||
+                                     h.sebab.toLowerCase().includes(query);
+                
+                const matchesBentuk = currentBentukFilter === 'semua' || h.bentukPenentangan === currentBentukFilter;
+                
+                return matchesQuery && matchesBentuk;
+            });
+
+            renderFlashcards(filtered);
+        }
+
+        function selectQuizCount(count) {
+            selectedQuizLength = count;
+            document.querySelectorAll('.quiz-count-btn').forEach(btn => {
+                btn.classList.remove('border-warrior-gold', 'bg-warrior-red/80', 'text-white');
+                btn.classList.add('border-gray-700', 'bg-gray-800', 'text-gray-300');
+            });
+
+            const selectedBtn = document.getElementById(`qBtn${count}`);
+            selectedBtn.classList.remove('border-gray-700', 'bg-gray-800', 'text-gray-300');
+            selectedBtn.classList.add('border-warrior-gold', 'bg-warrior-red/80', 'text-white');
+            playClickSound();
+        }
+
+        function setupQuizQuestions(count) {
+            // Generate pool of questions from base bank
+            let pool = [];
+            while (pool.length < count) {
+                const shuffledBase = [...baseQuestionBank].sort(() => 0.5 - Math.random());
+                pool = pool.concat(shuffledBase);
+            }
+            currentQuizQuestions = pool.slice(0, count);
+        }
+
+        function startQuiz() {
+            playClickSound();
+            setupQuizQuestions(selectedQuizLength);
+            currentQuestionIdx = 0;
+            quizScore = 0;
+            userSelectedAnswers = new Array(selectedQuizLength).fill(null);
+
+            document.getElementById('quizSetupCard').classList.add('hidden');
+            document.getElementById('quizResultArea').classList.add('hidden');
+            document.getElementById('quizPlayArea').classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        // SIMBOL TAMATKAN KUIZ - Kembali ke Pilihan Kuiz 3 Butang
+        function confirmEndQuiz() {
+            playClickSound();
+            if (confirm("Adakah anda pasti mahu menamatkan kuiz dan kembali ke menu pilihan kuiz?")) {
+                returnToQuizMenu();
+            }
+        }
+
+        function returnToQuizMenu() {
+            document.getElementById('quizPlayArea').classList.add('hidden');
+            document.getElementById('quizResultArea').classList.add('hidden');
+            document.getElementById('quizSetupCard').classList.remove('hidden');
+        }
+
+        function renderCurrentQuestion() {
+            const q = currentQuizQuestions[currentQuestionIdx];
+            const heroInfo = heroesData.find(h => h.id === q.tokohId) || { namaBiasa: "Tokoh Bab 7" };
+
+            // Reset UI state
+            document.getElementById('aiLoadingStatus').classList.add('hidden');
+            document.getElementById('explanationBox').classList.add('hidden');
+            
+            const btnNext = document.getElementById('btnNextQuestion');
+            btnNext.disabled = true;
+            btnNext.className = "px-6 py-3 rounded-xl bg-gray-700 text-gray-400 font-bold cursor-not-allowed transition flex items-center gap-2";
+
+            // Set text
+            document.getElementById('quizProgressText').innerText = `Soalan ${currentQuestionIdx + 1} / ${selectedQuizLength}`;
+            document.getElementById('quizProgressBar').style.width = `${((currentQuestionIdx + 1) / selectedQuizLength) * 100}%`;
+            document.getElementById('quizScoreText').innerText = `Skor: ${quizScore}`;
+            document.getElementById('questionTokohTag').innerText = `Tokoh: ${heroInfo.namaBiasa}`;
+            document.getElementById('questionText').innerText = q.question;
+
+            // Options
+            const optsContainer = document.getElementById('optionsContainer');
+            optsContainer.innerHTML = '';
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn w-full p-4 rounded-xl border-2 border-gray-700 bg-gray-900/90 text-left text-sm font-semibold text-gray-200 hover:border-warrior-gold hover:bg-gray-800 transition flex items-center gap-3";
+                btn.onclick = () => selectOption(i);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center font-bold text-warrior-gold shrink-0">
+                        ${optionLabels[i]}
+                    </span>
+                    <span class="flex-1">${optText}</span>
+                `;
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex) {
+            const q = currentQuizQuestions[currentQuestionIdx];
+            if (userSelectedAnswers[currentQuestionIdx] !== null) return; // Prevent re-select
+
+            userSelectedAnswers[currentQuestionIdx] = selectedIndex;
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            if (isCorrect) {
+                quizScore += 1;
+                playSuccessSound();
+            } else {
+                playWrongSound();
+            }
+
+            document.getElementById('quizScoreText').innerText = `Skor: ${quizScore}`;
+
+            // Highlight buttons
+            const optBtns = document.querySelectorAll('.quiz-opt-btn');
+            optBtns.forEach((btn, i) => {
+                btn.onclick = null; // Disable clicks
+                if (i === q.correctIndex) {
+                    btn.className = "w-full p-4 rounded-xl border-2 border-green-500 bg-green-950/80 text-left text-sm font-bold text-green-200 flex items-center gap-3 shadow-lg";
+                } else if (i === selectedIndex && !isCorrect) {
+                    btn.className = "w-full p-4 rounded-xl border-2 border-red-500 bg-red-950/80 text-left text-sm font-bold text-red-200 flex items-center gap-3";
+                } else {
+                    btn.className = "w-full p-4 rounded-xl border border-gray-800 bg-gray-950/40 text-left text-sm text-gray-500 opacity-60 flex items-center gap-3";
+                }
+            });
+
+            // Show explanation
+            document.getElementById('explanationText').innerText = q.explanation;
+            document.getElementById('explanationBox').classList.remove('hidden');
+
+            // Enable next button
+            const btnNext = document.getElementById('btnNextQuestion');
+            btnNext.disabled = false;
+            btnNext.className = "px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-warrior-gold text-warrior-dark font-black hover:brightness-110 shadow-lg cursor-pointer transition flex items-center gap-2 transform hover:scale-105";
+        }
+
+        function nextQuestion() {
+            playClickSound();
+            if (currentQuestionIdx < selectedQuizLength - 1) {
+                currentQuestionIdx++;
+                renderCurrentQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        async function shuffleCurrentQuestionWithAI() {
+            playClickSound();
+            const loadingStatus = document.getElementById('aiLoadingStatus');
+            const btnShuffle = document.getElementById('aiShuffleBtn');
+            
+            loadingStatus.classList.remove('hidden');
+            btnShuffle.disabled = true;
+            btnShuffle.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const currentQ = currentQuizQuestions[currentQuestionIdx];
+            const heroObj = heroesData.find(h => h.id === currentQ.tokohId) || heroesData[Math.floor(Math.random() * heroesData.length)];
+
+            const promptText = `Bina SATU soalan objektif peperiksaan Sejarah Tingkatan 3 Bab 7 (Penentangan Masyarakat Tempatan) untuk tokoh '${heroObj.namaBiasa}' (${heroObj.namaSebenar}).
+Bentuk penentangan: ${heroObj.bentukPenentangan}.
+Sebab penentangan: ${heroObj.sebab}.
+Peristiwa: ${heroObj.peristiwaKeywords.join(' -> ')}.
+
+Format mesti dalam JSON yang sah:
+{
+  "question": "teks soalan",
+  "options": ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"],
+  "correctIndex": 0,
+  "explanation": "ringkasan kata kunci penjelasan"
+}`;
+
+            const systemPrompt = "Anda ialah pakar penggubal soalan Sejarah PT3/SPM sekolah menengah Malaysia. Sediakan soalan objektif berpiai tinggi dan tepat dengan buku teks.";
+            
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json"
+                }
+            };
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const res = await fetchWithBackoff(apiUrl, payload);
+                const data = await res.json();
+                
+                if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+                    const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+                    if (parsed.question && parsed.options && parsed.options.length === 4) {
+                        currentQuizQuestions[currentQuestionIdx] = {
+                            tokohId: heroObj.id,
+                            question: parsed.question,
+                            options: parsed.options,
+                            correctIndex: parsed.correctIndex ?? 0,
+                            explanation: parsed.explanation || `Soalan dijana AI untuk tokoh ${heroObj.namaBiasa}.`
+                        };
+                        userSelectedAnswers[currentQuestionIdx] = null;
+                        renderCurrentQuestion();
+                        triggerSparkles();
+                    }
+                }
+            } catch (err) {
+                console.log("AI Generation Fallback applied:", err);
+                const otherQuestions = baseQuestionBank.filter(bq => bq.tokohId !== currentQ.tokohId);
+                const randomFallback = otherQuestions[Math.floor(Math.random() * otherQuestions.length)];
+                currentQuizQuestions[currentQuestionIdx] = { ...randomFallback };
+                userSelectedAnswers[currentQuestionIdx] = null;
+                renderCurrentQuestion();
+            } finally {
+                loadingStatus.classList.add('hidden');
+                btnShuffle.disabled = false;
+                btnShuffle.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        async function fetchWithBackoff(url, payload, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) return res;
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                }
+                await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quizPlayArea').classList.add('hidden');
+            document.getElementById('quizResultArea').classList.remove('hidden');
+
+            const percent = Math.round((quizScore / selectedQuizLength) * 100);
+            document.getElementById('finalScoreVal').innerText = `${quizScore}/${selectedQuizLength}`;
+            document.getElementById('finalPercentVal').innerText = `${percent}%`;
+
+            let rank = "Pahlawan Muda";
+            if (percent >= 90) rank = "🏆 Pahlawan Agung Sejarah T3 (Gred A+)";
+            else if (percent >= 70) rank = "⚔️ Panglima Perang Sejarah (Gred A)";
+            else if (percent >= 50) rank = "🛡️ Hulubalang Naning (Lulus)";
+            else rank = "📜 Rekrut Baru (Sila Ulang Kaji Nota & Kad Imbasan)";
+
+            document.getElementById('resultBadgeText').innerText = `Pangkat: ${rank}`;
+
+            if (percent >= 60) {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function toggleAudio() {
+            isSoundOn = !isSoundOn;
+            const icon = document.getElementById('audioIcon');
+            if (isSoundOn) {
+                icon.className = "fa-solid fa-volume-high";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+            }
+        }
+
+        function playClickSound() {
+            if (!isSoundOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.08);
+            } catch(e){}
+        }
+
+        function playFlipSound() {
+            if (!isSoundOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch(e){}
+        }
+
+        function playSuccessSound() {
+            if (!isSoundOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch(e){}
+        }
+
+        function playWrongSound() {
+            if (!isSoundOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.2);
+            } catch(e){}
+        }
+
+        function triggerSparkles() {
+            confetti({
+                particleCount: 40,
+                spread: 50,
+                origin: { y: 0.3 }
+            });
+        }
+    </script>
+</body>
+</html>
